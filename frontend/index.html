@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockSmart | Inventory Management</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-page">
+    <div class="login-card">
+        <div class="logo">SS</div>
+        <h1>StockSmart</h1>
+        <p>Inventory & Billing Management</p>
+
+        <form id="loginForm">
+            <label>Username</label>
+            <input id="username" value="admin" required>
+
+            <label>Password</label>
+            <input id="password" type="password" required
+                   placeholder="Enter your password">
+
+            <button type="submit">Sign In</button>
+        </form>
+
+        <p id="loginError" class="error"></p>
+        <small>Secure Admin Portal</small>
+    </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div id="app" class="app hidden">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo">SS</div>
+            <div>
+                <h2>StockSmart</h2>
+                <small>Business Management</small>
+            </div>
+        </div>
+
+        <p class="menu-label">WORKSPACE</p>
+
+        <nav>
+            <button data-page="dashboard" class="active">
+                ◈ Dashboard
+            </button>
+            <button data-page="products">▣ Products</button>
+            <button data-page="billing">▤ Create Bill</button>
+            <button data-page="sales">◷ Sales History</button>
+            <button data-page="lowstock">⚠ Low Stock</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Administrator</p>
+            <button id="logoutBtn">Logout</button>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="header">
+            <div>
+                <h1 id="pageTitle">Dashboard</h1>
+                <p id="currentDate"></p>
+            </div>
+            <span class="status">● System Online</span>
+        </header>
+
+        <div id="notification" class="notification hidden"></div>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page">
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <p>Total Revenue</p>
+                    <h2 id="revenue">₹0</h2>
+                </div>
+
+                <div class="stat-card green">
+                    <p>Gross Profit</p>
+                    <h2 id="profit">₹0</h2>
+                </div>
+
+                <div class="stat-card purple">
+                    <p>Total Products</p>
+                    <h2 id="productCount">0</h2>
+                </div>
+
+                <div class="stat-card orange">
+                    <p>Total Orders</p>
+                    <h2 id="orderCount">0</h2>
+                </div>
+
+                <div class="stat-card red">
+                    <p>Low Stock Products</p>
+                    <h2 id="lowStockCount">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Inventory Value</p>
+                    <h2 id="inventoryValue">₹0</h2>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="panel">
+                    <h3>Weekly Sales Performance</h3>
+                    <div class="chart-box">
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Payment Methods</h3>
+                    <div class="chart-box">
+                        <canvas id="paymentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Monthly Revenue & Profit</h3>
+                <div class="chart-box">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="panel">
+                    <h3>Best Selling Products</h3>
+                    <div id="topProducts"></div>
+                </div>
+
+                <div class="panel">
+                    <h3>Category-wise Inventory</h3>
+                    <div class="chart-box">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Recent Transactions</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Invoice</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Payment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentSales"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section id="products" class="page hidden">
+            <div class="toolbar">
+                <input id="searchProduct"
+                       placeholder="Search products, SKU or category">
+                <button id="addProductBtn">+ Add Product</button>
+            </div>
+
+            <div class="panel table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Purchase Price</th>
+                            <th>Selling Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- BILLING -->
+        <section id="billing" class="page hidden">
+            <div class="billing-grid">
+
+                <div class="panel">
+                    <h3>Customer Information</h3>
+
+                    <label>Customer Name</label>
+                    <input id="customerName" placeholder="Customer name">
+
+                    <label>Phone Number</label>
+                    <input id="customerPhone" placeholder="Optional">
+
+                    <label>Payment Method</label>
+                    <select id="paymentMethod">
+                        <option>Cash</option>
+                        <option>UPI</option>
+                        <option>Card</option>
+                    </select>
+
+                    <h3>Select Product</h3>
+                    <select id="billingProduct"></select>
+
+                    <label>Quantity</label>
+                    <input id="billingQuantity"
+                           type="number" min="1" value="1">
+
+                    <button id="addToCartBtn">Add to Cart</button>
+                </div>
+
+                <div class="panel">
+                    <h3>Billing Cart</h3>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Qty</th>
+                                    <th>Price</th>
+                                    <th>Total</th>
+                                    <th>Remove</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cartTable"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="bill-total">
+                        <p>Grand Total</p>
+                        <h1 id="grandTotal">₹0</h1>
+                    </div>
+
+                    <button id="generateBillBtn">
+                        Generate Bill & Download Invoice
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SALES -->
+        <section id="sales" class="page hidden">
+            <div class="panel table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Invoice</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Profit</th>
+                            <th>Payment</th>
+                            <th>Date</th>
+                            <th>Invoice PDF</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- LOW STOCK -->
+        <section id="lowstock" class="page hidden">
+            <div class="warning-box">
+                These products have reached their minimum stock limit.
+            </div>
+
+            <div class="panel table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Available Stock</th>
+                            <th>Minimum Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lowStockTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div id="productModal" class="modal hidden">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2 id="modalTitle">Add Product</h2>
+            <button id="closeModalBtn" class="secondary">✕</button>
+        </div>
+
+        <form id="productForm">
+            <input type="hidden" id="productId">
+
+            <label>Product Name</label>
+            <input id="productName" required maxlength="150">
+
+            <label>SKU</label>
+            <input id="productSku" required maxlength="50">
+
+            <label>Category</label>
+            <input id="productCategory" required maxlength="100">
+
+            <div class="form-grid">
+                <div>
+                    <label>Purchase Price</label>
+                    <input id="purchasePrice" type="number"
+                           min="0" step="0.01" required>
+                </div>
+                <div>
+                    <label>Selling Price</label>
+                    <input id="sellingPrice" type="number"
+                           min="0.01" step="0.01" required>
+                </div>
+                <div>
+                    <label>Quantity</label>
+                    <input id="productQuantity" type="number"
+                           min="0" step="1" required>
+                </div>
+                <div>
+                    <label>Low Stock Limit</label>
+                    <input id="stockLimit" type="number"
+                           min="0" step="1" value="5" required>
+                </div>
+            </div>
+
+            <button type="submit">Save Product</button>
+        </form>
+
+    </div>
+</div>
+
+<script src="/static/js/script.js"></script>
+</body>
+</html>
